@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ফাইল আপডেটার</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf1f5;--card:#fff;--ink:#12212c;--mut:#5c6f7c;--line:#d3dfe6;--acc:#0b7ea6;--acc2:#096687;--ok:#16794a;--err:#b3261e;--soft:#f4f8fa}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1a22;--card:#14252f;--ink:#e6eff4;--mut:#93a8b5;--line:#244050;--acc:#2aa7d1;--acc2:#4cbbe0;--ok:#4cc48a;--err:#ff8a80;--soft:#0f202a}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;padding:20px 14px 60px}
+.wrap{max-width:560px;margin:0 auto}
+h1{font-size:24px;font-weight:600;margin:6px 0 2px}
+.sub{color:var(--mut);margin:0 0 18px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:16px;font-weight:600;margin:0 0 10px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input[type=text],input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font:inherit;font-size:15px}
+input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--mut)}
+.chk input{width:18px;height:18px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{border:0;border-radius:9px;padding:9px 6px;font:inherit;font-size:15px;background:none;color:var(--mut);cursor:pointer}
+.seg button.on{background:var(--acc);color:#fff;font-weight:500}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px 12px;text-align:center;cursor:pointer;background:var(--soft);transition:border-color .15s}
+.drop.over{border-color:var(--acc)}
+.drop b{display:block;font-weight:500}
+.drop span{color:var(--mut);font-size:14px}
+.f{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;background:var(--soft)}
+.f .top{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut)}
+.f .top button{border:0;background:none;color:var(--err);font:inherit;font-size:14px;cursor:pointer;padding:0}
+.f input{margin-top:6px}
+.st{margin-top:6px;font-size:14px;min-height:20px}
+.st.ok{color:var(--ok)}.st.err{color:var(--err)}.st.go{color:var(--mut)}
+.st a{color:inherit}
+.warn{font-size:14px;color:var(--err);margin:10px 0 0}
+.go-btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:inherit;font-weight:600;font-size:17px;cursor:pointer}
+.go-btn:hover{background:var(--acc2)}
+.go-btn:disabled{opacity:.6;cursor:wait}
+.note{font-size:13.5px;color:var(--mut);margin-top:14px}
+.note b{font-weight:500;color:var(--ink)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ফাইল আপডেটার</h1>
+  <p class="sub">ফাইল বা ZIP দিয়ে বোতামে চাপুন, GitHub-এর পুরনো ফাইল নতুনটা দিয়ে বদলে যাবে।</p>
+
+  <div class="card">
+    <h2>GitHub সেটিংস</h2>
+    <label for="repo">রিপোজিটরি (ইউজারনেম/রিপোর নাম)</label>
+    <input type="text" id="repo" placeholder="myname/ssm-platform" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="two">
+      <div><label for="token">অ্যাক্সেস টোকেন</label>
+        <input type="password" id="token" placeholder="github_pat_..." autocomplete="off"></div>
+      <div><label for="branch">ব্রাঞ্চ</label>
+        <input type="text" id="branch" value="main" autocomplete="off" autocapitalize="off"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="remember" checked> এই ফোন বা কম্পিউটারে মনে রাখুন</label>
+  </div>
+
+  <div class="card">
+    <div class="seg" role="tablist">
+      <button class="on" id="mFiles" role="tab">ফাইল বদলান</button>
+      <button id="mZip" role="tab">পুরো সাইট (ZIP)</button>
+    </div>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="ফাইল বেছে নিন">
+      <b id="dropT">ফাইল বেছে নিন বা এখানে ছেড়ে দিন</b>
+      <span id="dropS">একটা বা একাধিক ফাইল, যেমন index.html বা keep-live ফাইল</span>
+    </div>
+    <input type="file" id="pick" multiple hidden>
+    <div id="list"></div>
+    <div id="zipOpts" hidden>
+      <label for="keep">যেসব ফাইল মুছবে না (কমা দিয়ে লিখুন, ঐচ্ছিক)</label>
+      <input type="text" id="keep" placeholder="admin.html, keep-live.txt" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="warn">ZIP দিলে রিপোর বাকি সব পুরনো ফাইল মুছে যাবে, শুধু ZIP-এর ফাইলগুলো থাকবে। এই আপডেটার একই রিপোতে রাখলে তার ফাইলের নাম ওপরের ঘরে লিখে দিন।</p>
+    </div>
+  </div>
+
+  <button class="go-btn" id="go">আপডেট করুন</button>
+
+  <p class="note" id="noteF"><b>ফাইল বদলান:</b> প্রতিটা ফাইলের নিচের ঘরে রিপোর ভেতরের পথ লেখা থাকে (যেমন <b>index.html</b>)। একই নামে ফাইল আগে থাকলে সেটা বদলে যাবে, না থাকলে নতুন তৈরি হবে।</p>
+  <p class="note" id="noteZ" hidden><b>পুরো সাইট:</b> ZIP-এর ভেতরের ফাইলগুলোই নতুন সাইট হবে। ZIP-এর সব ফাইল একটা ফোল্ডারে থাকলে সেই ফোল্ডারের নাম বাদ দিয়ে ধরা হবে। বোতামে চাপার পর কয়টা ফাইল মুছবে সেটা দেখিয়ে আপনার অনুমতি নেওয়া হবে।</p>
+  <p class="note">Render-এ অটো ডিপ্লয় চালু থাকলে কয়েক মিনিটের মধ্যে সাইটেও নতুন ফাইল চলে আসবে।</p>
+  <p class="note"><b>নিরাপত্তা:</b> টোকেন শুধু আপনার ব্রাউজারে থাকে আর সরাসরি GitHub-এ যায়। লিঙ্কটা অন্যকে দেবেন না। টোকেন বানানোর সময় শুধু এই একটা রিপোর জন্য Contents: Read and write অনুমতি দিন।</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let files=[],zipFile=null,mode='files';
+
+['repo','token','branch','keep'].forEach(k=>{const v=ls.get('gu_'+k);if(v)$(k).value=v;});
+if(ls.get('gu_remember')==='0')$('remember').checked=false;
+
+const drop=$('drop'),pick=$('pick');
+drop.onclick=()=>pick.click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick.click();}};
+pick.onchange=()=>{addFiles(pick.files);pick.value='';};
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+
+$('mFiles').onclick=()=>setMode('files');
+$('mZip').onclick=()=>setMode('zip');
+function setMode(m){
+  mode=m;
+  $('mFiles').classList.toggle('on',m==='files');$('mZip').classList.toggle('on',m==='zip');
+  $('zipOpts').hidden=m!=='zip';$('noteF').hidden=m!=='files';$('noteZ').hidden=m!=='zip';
+  pick.multiple=m==='files';pick.accept=m==='zip'?'.zip,application/zip':'';
+  $('dropT').textContent=m==='zip'?'ZIP ফাইল বেছে নিন বা এখানে ছেড়ে দিন':'ফাইল বেছে নিন বা এখানে ছেড়ে দিন';
+  $('dropS').textContent=m==='zip'?'পুরো সাইটের ZIP, এটাই নতুন সাইট হবে':'একটা বা একাধিক ফাইল, যেমন index.html বা keep-live ফাইল';
+  $('go').textContent=m==='zip'?'পুরো সাইট বদলান':'আপডেট করুন';
+  render();
+}
+function addFiles(fl){
+  if(mode==='zip'){
+    const f=fl[0];if(!f)return;
+    if(!/\.zip$/i.test(f.name)){alert('এখানে শুধু .zip ফাইল দিন');return;}
+    zipFile=f;
+  }else for(const f of fl)files.push({file:f,path:f.name,state:'',cls:''});
+  render();
+}
+function size(n){return n>1048576?(n/1048576).toFixed(2)+' MB':Math.max(1,Math.round(n/1024))+' KB';}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function render(){
+  if(mode==='zip'){
+    $('list').innerHTML=zipFile?`<div class="f"><div class="top"><span>${esc(zipFile.name)} · ${size(zipFile.size)}</span><button id="rmz">সরান</button></div><div class="st" id="zst"></div></div>`:'';
+    if(zipFile)$('rmz').onclick=()=>{zipFile=null;render();};
+    return;
+  }
+  $('list').innerHTML=files.map((x,i)=>`<div class="f"><div class="top"><span>${esc(x.file.name)} · ${size(x.file.size)}</span><button data-rm="${i}">সরান</button></div>
+  <input type="text" data-p="${i}" value="${esc(x.path)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="রিপোর ভেতরের পথ">
+  <div class="st ${x.cls}" id="st${i}">${x.state}</div></div>`).join('');
+  $('list').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{files.splice(+b.dataset.rm,1);render();});
+  $('list').querySelectorAll('[data-p]').forEach(inp=>inp.oninput=()=>{files[+inp.dataset.p].path=inp.value;});
+}
+function setSt(i,html,cls){files[i].state=html;files[i].cls=cls;const el=$('st'+i);if(el){el.className='st '+cls;el.innerHTML=html;}}
+function zSt(html,cls){const el=$('zst');if(el){el.className='st '+cls;el.innerHTML=html;}}
+
+function b64(file){
+  return new Promise((res,rej)=>{const r=new FileReader();
+    r.onload=()=>res(String(r.result).split(',')[1]||'');
+    r.onerror=()=>rej(new Error('ফাইল পড়া যায়নি'));
+    r.readAsDataURL(file);});
+}
+function errText(status,data){
+  const m=data&&data.message?data.message:'';
+  if(status===401)return 'টোকেন ভুল বা মেয়াদ শেষ।';
+  if(status===403)return 'অনুমতি নেই। টোকেনে Contents: Read and write দিন। ('+m+')';
+  if(status===404)return 'রিপো, ব্রাঞ্চ বা টোকেনের অ্যাক্সেস মিলছে না। নাম আর অনুমতি দেখুন।';
+  if(status===409||status===422)return 'কনফ্লিক্ট হয়েছে, আবার চেষ্টা করুন। ('+m+')';
+  return 'সমস্যা ('+status+'): '+m;
+}
+async function api(url,opt){
+  const r=await fetch(url,Object.assign({cache:'no-store'},opt,{headers:Object.assign({
+    'Accept':'application/vnd.github+json','Authorization':'Bearer '+$('token').value.trim(),'X-GitHub-Api-Version':'2022-11-28'},opt&&opt.headers)}));
+  let d=null;try{d=await r.json();}catch(e){}
+  return {status:r.status,ok:r.ok,data:d};
+}
+async function must(url,opt){
+  const r=await api(url,opt);
+  if(!r.ok)throw new Error(errText(r.status,r.data));
+  return r.data;
+}
+const J={'Content-Type':'application/json'};
+
+$('go').onclick=async()=>{
+  const repo=$('repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,'');
+  const token=$('token').value.trim(),branch=$('branch').value.trim()||'main';
+  if(!/^[^\/\s]+\/[^\/\s]+$/.test(repo)){alert('রিপোজিটরি এইভাবে লিখুন: ইউজারনেম/রিপোর নাম');return;}
+  if(!token){alert('অ্যাক্সেস টোকেন দিন');return;}
+  if(mode==='zip'?!zipFile:!files.length){alert(mode==='zip'?'আগে ZIP ফাইল বেছে নিন':'আগে ফাইল বেছে নিন');return;}
+  if($('remember').checked){ls.set('gu_repo',repo);ls.set('gu_token',token);ls.set('gu_branch',branch);ls.set('gu_keep',$('keep').value);ls.set('gu_remember','1');}
+  else{['repo','token','branch','keep'].forEach(k=>ls.del('gu_'+k));ls.set('gu_remember','0');}
+  $('repo').value=repo;
+  const btn=$('go'),label=btn.textContent;btn.disabled=true;btn.textContent='চলছে…';
+  try{ if(mode==='zip')await runZip(repo,branch);else await runFiles(repo,branch); }
+  finally{btn.disabled=false;btn.textContent=label;}
+};
+
+async function runFiles(repo,branch){
+  for(let i=0;i<files.length;i++){
+    const x=files[i];
+    const path=x.path.trim().replace(/^\/+/,'');
+    if(!path){setSt(i,'পথ খালি','err');continue;}
+    const url='https://api.github.com/repos/'+repo+'/contents/'+path.split('/').map(encodeURIComponent).join('/');
+    try{
+      setSt(i,'পুরনো ফাইল খোঁজা হচ্ছে…','go');
+      const cur=await api(url+'?ref='+encodeURIComponent(branch));
+      let sha;
+      if(cur.status===200&&cur.data&&!Array.isArray(cur.data))sha=cur.data.sha;
+      else if(cur.status!==404){setSt(i,'✗ '+esc(errText(cur.status,cur.data)),'err');continue;}
+      setSt(i,'আপলোড হচ্ছে…','go');
+      const content=await b64(x.file);
+      const body={message:(sha?'Update ':'Add ')+path,content,branch};
+      if(sha)body.sha=sha;
+      const put=await api(url,{method:'PUT',headers:J,body:JSON.stringify(body)});
+      if(put.ok){
+        const link=put.data&&put.data.commit&&put.data.commit.html_url;
+        setSt(i,'✓ '+(sha?'আপডেট হয়েছে':'নতুন তৈরি হয়েছে')+(link?' · <a href="'+esc(link)+'" target="_blank" rel="noopener">কমিট দেখুন</a>':''),'ok');
+      }else setSt(i,'✗ '+esc(errText(put.status,put.data)),'err');
+    }catch(e){
+      setSt(i,'✗ নেটওয়ার্ক সমস্যা, ইন্টারনেট দেখে আবার চেষ্টা করুন।','err');
+    }
+  }
+}
+
+async function runZip(repo,branch){
+  if(!window.JSZip){alert('ZIP পড়ার লাইব্রেরি লোড হয়নি। ইন্টারনেট দেখে পেজ রিফ্রেশ করুন।');return;}
+  const base='https://api.github.com/repos/'+repo;
+  const enc=s=>s.split('/').map(encodeURIComponent).join('/');
+  try{
+    zSt('ZIP পড়া হচ্ছে…','go');
+    const zip=await JSZip.loadAsync(zipFile);
+    let list=[];
+    zip.forEach((p,e)=>{
+      if(e.dir)return;
+      p=p.replace(/^\.?\/+/,'');
+      if(!p||/^__MACOSX\//.test(p)||/(^|\/)\.DS_Store$/.test(p)||p.split('/').includes('..'))return;
+      list.push([p,e]);
+    });
+    if(list.length&&list.every(([p])=>p.includes('/'))){
+      const top=list[0][0].split('/')[0];
+      if(list.every(([p])=>p.split('/')[0]===top))list=list.map(([p,e])=>[p.slice(top.length+1),e]);
+    }
+    if(!list.length){zSt('✗ ZIP-এর ভেতরে কোনো ফাইল পাওয়া যায়নি।','err');return;}
+
+    zSt('রিপো দেখা হচ্ছে…','go');
+    const ref=await must(base+'/git/ref/heads/'+enc(branch));
+    const headSha=ref.object.sha;
+    const head=await must(base+'/git/commits/'+headSha);
+    const old=await must(base+'/git/trees/'+head.tree.sha+'?recursive=1');
+    if(old.truncated)throw new Error('রিপোটা অনেক বড়, এই পদ্ধতিতে পুরো বদলানো যাবে না।');
+    const oldBlobs=old.tree.filter(t=>t.type==='blob');
+
+    const keepList=$('keep').value.split(',').map(s=>s.trim().replace(/^\/+|\/+$/g,'')).filter(Boolean);
+    const isKept=p=>keepList.some(k=>p===k||p.startsWith(k+'/'));
+    const newSet=new Set(list.map(([p])=>p));
+    const keepEntries=oldBlobs.filter(o=>isKept(o.path)&&!newSet.has(o.path));
+    const delCount=oldBlobs.filter(o=>!newSet.has(o.path)&&!isKept(o.path)).length;
+
+    if(!confirm('ZIP-এ '+list.length+'টা ফাইল আছে।\nরিপোর '+delCount+'টা পুরনো ফাইল মুছে যাবে।\n\nপুরো সাইট বদলাবেন?')){zSt('বাতিল করা হয়েছে।','go');return;}
+
+    const out=[];let idx=0,done=0;
+    async function worker(){
+      while(idx<list.length){
+        const i=idx++;const [p,e]=list[i];
+        const content=await e.async('base64');
+        const d=await must(base+'/git/blobs',{method:'POST',headers:J,body:JSON.stringify({content,encoding:'base64'})});
+        out[i]={path:p,mode:'100644',type:'blob',sha:d.sha};
+        done++;zSt('আপলোড হচ্ছে… '+done+'/'+list.length,'go');
+      }
+    }
+    await Promise.all([worker(),worker(),worker(),worker()]);
+
+    zSt('সাইট বদলানো হচ্ছে…','go');
+    const tree=out.concat(keepEntries.map(k=>({path:k.path,mode:k.mode,type:'blob',sha:k.sha})));
+    const nt=await must(base+'/git/trees',{method:'POST',headers:J,body:JSON.stringify({tree})});
+    const nc=await must(base+'/git/commits',{method:'POST',headers:J,body:JSON.stringify({message:'Replace site from '+zipFile.name,tree:nt.sha,parents:[headSha]})});
+    await must(base+'/git/refs/heads/'+enc(branch),{method:'PATCH',headers:J,body:JSON.stringify({sha:nc.sha})});
+    zSt('✓ পুরো সাইট বদলে গেছে: '+list.length+'টা ফাইল থাকল, '+delCount+'টা মুছল · <a href="'+esc(nc.html_url||('https://github.com/'+repo+'/commit/'+nc.sha))+'" target="_blank" rel="noopener">কমিট দেখুন</a>','ok');
+  }catch(e){
+    zSt('✗ '+esc(e&&e.message&&!/fetch/i.test(e.message)?e.message:'নেটওয়ার্ক সমস্যা, ইন্টারনেট দেখে আবার চেষ্টা করুন।'),'err');
+  }
+}
+</script>
+</body>
+</html>
